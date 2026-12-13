@@ -1,56 +1,20 @@
-const nodemailer = require("nodemailer");
+
+const { Resend } = require("resend");
 
 // =====================================
 // CONFIGURATION
 // =====================================
-// Read at call time, not at import time, so the API can boot and serve
-// every existing feature even when SMTP has not been configured yet.
 
 function readConfig() {
-  const host = process.env.SMTP_HOST;
-  const port = Number(process.env.SMTP_PORT || 587);
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-  const from = process.env.EMAIL_FROM || user;
-
-  return { host, port, user, pass, from };
+  return {
+    apiKey: process.env.RESEND_API_KEY,
+    from: process.env.EMAIL_FROM || "PeerNest <onboarding@resend.dev>",
+  };
 }
 
 function isConfigured() {
-  const { host, port, user, pass, from } = readConfig();
-
-  return Boolean(
-    host && Number.isFinite(port) && port > 0 && user && pass && from
-  );
-}
-
-// Built once, lazily. Rebuilt if the config changes (useful on Render
-// when env vars are edited and the service is not restarted cleanly).
-let transporter = null;
-let transporterSignature = null;
-
-function getTransporter() {
-  const { host, port, user, pass } = readConfig();
-  const signature = `${host}|${port}|${user}`;
-
-  if (transporter && transporterSignature === signature) {
-    return transporter;
-  }
-
-  transporter = nodemailer.createTransport({
-    host,
-    port,
-    // 465 is implicit TLS; 587 (and everything else) upgrades via STARTTLS.
-    secure: port === 465,
-    auth: { user, pass },
-    connectionTimeout: 15000,
-    greetingTimeout: 15000,
-    socketTimeout: 20000,
-  });
-
-  transporterSignature = signature;
-
-  return transporter;
+  const { apiKey, from } = readConfig();
+  return Boolean(apiKey && from);
 }
 
 // =====================================
@@ -142,44 +106,43 @@ function buildText({ otp, collegeName, expiresInMinutes }) {
 }
 
 // =====================================
-// SEND
+// SEND USING RESEND
 // =====================================
 
-/**
- * Sends the OTP email.
- *
- * Never logs the OTP or the SMTP password. Logs only the outcome and,
- * on failure, the transport error message with the address redacted.
- *
- * @throws {Error} with a safe, non-secret message on failure.
- */
-async function sendOtpEmail({ to, otp, collegeName, expiresInMinutes = 10 }) {
+async function sendOtpEmail({
+  to,
+  otp,
+  collegeName,
+  expiresInMinutes = 10,
+}) {
   if (!isConfigured()) {
-    throw new Error(
-      "Email delivery is not configured. Set SMTP_HOST, SMTP_PORT, " +
-        "SMTP_USER, SMTP_PASS and EMAIL_FROM."
-    );
+    throw new Error("Email delivery is not configured. Set RESEND_API_KEY.");
   }
 
-  const { from } = readConfig();
-  const mailer = getTransporter();
+  const { apiKey, from } = readConfig();
 
   try {
-    await mailer.sendMail({
+    const resend = new Resend(apiKey);
+
+    const { data, error } = await resend.emails.send({
       from,
-      to,
-      subject: `Your PeerNest verification code`,
+      to: [to],
+      subject: "Your PeerNest verification code",
       text: buildText({ otp, collegeName, expiresInMinutes }),
       html: buildHtml({ otp, collegeName, expiresInMinutes }),
     });
-  } catch (error) {
-    // Redact the recipient address from anything we log.
-    const message = String(error?.message || "SMTP error").replace(
-      new RegExp(String(to).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"),
-      "[recipient]"
-    );
 
-    console.error("OTP email delivery failed:", message);
+    if (error) {
+      console.error("OTP email delivery failed:", error.message);
+      throw new Error("Resend delivery failed");
+    }
+
+    console.log("PeerNest OTP email accepted by Resend:", data?.id);
+  } catch (error) {
+    console.error(
+      "OTP email delivery failed:",
+      String(error?.message || "Email provider error")
+    );
 
     throw new Error(
       "Could not send the verification email. Please try again in a moment."
