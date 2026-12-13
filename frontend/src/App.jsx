@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import Notifications from "./pages/Notifications";
 import GalaxyBackground from "./pages/GalaxyBackground";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
