@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import api from "../api";
+import Notifications from "./pages/Notifications";
 
 function Notifications() {
     const studentID = localStorage.getItem("studentID");
