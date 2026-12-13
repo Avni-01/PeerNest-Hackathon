@@ -34,36 +34,8 @@ function normaliseRegistrationNumber(value) {
   return String(value || "").trim().toUpperCase();
 }
 
-function emailDomain(email) {
-  const parts = String(email || "").split("@");
-  return parts.length === 2 ? parts[1].toLowerCase() : "";
-}
-
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || ""));
-}
-
-function isMissingSchemaError(error) {
-  return (
-    error &&
-    (error.code === "ER_NO_SUCH_TABLE" ||
-      error.code === "ER_BAD_FIELD_ERROR")
-  );
-}
-
-async function loadCollegeDomains(collegeID) {
-  try {
-    return await query(
-      "SELECT Domain FROM college_email_domains WHERE CollegeID = ?",
-      [collegeID]
-    );
-  } catch (error) {
-    if (isMissingSchemaError(error)) {
-      return null;
-    }
-
-    throw error;
-  }
 }
 
 async function findStudentByEmail(email) {
@@ -213,47 +185,17 @@ router.post("/register", async (req, res) => {
 
     const collegeName = colleges[0].CollegeName;
 
-    // Check approved email domains
-    const domainRows = await loadCollegeDomains(collegeID);
+    // Any valid email address is accepted.
+    // Ownership is confirmed through OTP verification.
 
-    if (domainRows === null) {
-      return res.status(503).json({
-        message:
-          "College email verification is not configured yet. " +
-          "The database migration has not been applied.",
-      });
-    }
-
-    if (domainRows.length === 0) {
-      return res.status(503).json({
-        message:
-          "No approved college email domains are configured for this college yet.",
-      });
-    }
-
-    const approvedDomains = domainRows.map((row) =>
-      String(row.Domain).toLowerCase()
-    );
-
-    const domain = emailDomain(normalizedEmail);
-
-    if (!approvedDomains.includes(domain)) {
-      return res.status(400).json({
-        message:
-          `Use your ${collegeName} email address. ` +
-          `Approved domains: ${approvedDomains
-            .map((d) => "@" + d)
-            .join(", ")}.`,
-      });
-    }
-
-    // Check duplicates
+    // Check duplicate email
     if (await findStudentByEmail(normalizedEmail)) {
       return res.status(409).json({
         message: "Email already registered. Please log in instead.",
       });
     }
 
+    // Check duplicate registration number
     if (
       await findStudentByRegistrationNumber(
         normalizedRegistrationNumber
@@ -364,6 +306,12 @@ router.post("/register/verify", async (req, res) => {
 
   const normalizedEmail = normaliseEmail(email);
 
+  if (!isValidEmail(normalizedEmail)) {
+    return res.status(400).json({
+      message: "Please enter a valid email address.",
+    });
+  }
+
   if (!/^\d{6}$/.test(String(submittedOtp).trim())) {
     return res.status(400).json({
       message: "The verification code must be 6 digits.",
@@ -450,7 +398,7 @@ router.post("/register/verify", async (req, res) => {
       if (attemptsLeft === 0) {
         return res.status(429).json({
           message:
-            "Too many incorrect attempts. Please request a new verification code.",
+            "Too many incorrect verification attempts. Please request a new verification code.",
         });
       }
 
@@ -581,6 +529,12 @@ router.post("/register/resend-otp", async (req, res) => {
   }
 
   const normalizedEmail = normaliseEmail(email);
+
+  if (!isValidEmail(normalizedEmail)) {
+    return res.status(400).json({
+      message: "Please enter a valid email address.",
+    });
+  }
 
   const byEmail = otp.consumeRateLimit(
     otp.emailKey(normalizedEmail),
@@ -720,7 +674,7 @@ router.post("/login", (req, res) => {
     });
   }
 
-  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedEmail = normaliseEmail(email);
 
   const sql = `
     SELECT StudentID, Name, Email, Password, CollegeID

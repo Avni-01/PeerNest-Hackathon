@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 
@@ -20,7 +21,7 @@ function Register({ onOtpSent, onLogin }) {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  // Load the existing college records for the dropdown.
+  // Load colleges for the dropdown.
   const loadColleges = useCallback(async () => {
     setCollegesLoading(true);
 
@@ -46,7 +47,6 @@ function Register({ onOtpSent, onLogin }) {
   useEffect(() => {
     loadColleges();
   }, [loadColleges]);
-
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -107,7 +107,7 @@ function Register({ onOtpSent, onLogin }) {
         name: formData.name.trim(),
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
-        registrationNumber: registrationNumber,
+        registrationNumber,
         branch: formData.branch.trim() || null,
         semester: formData.semester
           ? Number(formData.semester)
@@ -116,7 +116,7 @@ function Register({ onOtpSent, onLogin }) {
 
       setSuccessMessage(
         response.data.message ||
-          "Verification code sent to your college email."
+          "Verification code sent to your email."
       );
 
       const pendingEmail =
@@ -132,7 +132,7 @@ function Register({ onOtpSent, onLogin }) {
         collegeID: "",
       });
 
-      // Hand off to the verification screen. No account exists yet.
+      // Continue to OTP verification.
       if (onOtpSent) {
         onOtpSent({
           email: pendingEmail,
@@ -141,7 +141,6 @@ function Register({ onOtpSent, onLogin }) {
       } else if (onLogin) {
         onLogin();
       }
-
     } catch (error) {
       console.error(
         "Registration error:",
@@ -158,7 +157,6 @@ function Register({ onOtpSent, onLogin }) {
   };
 
   return (
-
     <div
       className="page-container"
       style={{
@@ -231,25 +229,26 @@ function Register({ onOtpSent, onLogin }) {
 
           <div className="form-group">
             <label htmlFor="register-email">
-              College Email Address *
+              Email Address *
             </label>
+
             <input
               id="register-email"
               name="email"
               type="email"
-              placeholder="you@yourcollege.edu"
+              placeholder="Enter your email address"
               value={formData.email}
               onChange={handleChange}
               autoComplete="email"
               disabled={loading}
               required
             />
+
             <small>
-              We send a 6-digit code to this address to confirm you
-              belong to the college you selected.
+              Enter any valid email address. We'll send a 6-digit
+              verification code to confirm that you own this email.
             </small>
           </div>
-
 
           <div className="form-group">
             <label htmlFor="register-password">Password *</label>
@@ -318,7 +317,6 @@ function Register({ onOtpSent, onLogin }) {
             disabled={loading}
           >
             {loading ? "Sending Code..." : "Send Verification Code"}
-
           </button>
         </form>
 
