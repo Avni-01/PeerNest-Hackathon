@@ -1,0 +1,15 @@
+
+node_modules/
+.env
+**/.env
+dist/
+build/
+
+# MySQL database files
+*.frm
+*.ibd
+*.sql
+db.opt
+
+# Old Git history
+.git_backup/
