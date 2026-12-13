@@ -1,5 +1,5 @@
 
-const { Resend } = require("resend");
+const nodemailer = require("nodemailer");
 
 // =====================================
 // CONFIGURATION
@@ -7,14 +7,18 @@ const { Resend } = require("resend");
 
 function readConfig() {
   return {
-    apiKey: process.env.RESEND_API_KEY,
-    from: process.env.EMAIL_FROM || "PeerNest <onboarding@resend.dev>",
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 587),
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+    from: process.env.EMAIL_FROM,
   };
 }
 
 function isConfigured() {
-  const { apiKey, from } = readConfig();
-  return Boolean(apiKey && from);
+  const { host, port, user, pass, from } = readConfig();
+
+  return Boolean(host && port && user && pass && from);
 }
 
 // =====================================
@@ -106,7 +110,7 @@ function buildText({ otp, collegeName, expiresInMinutes }) {
 }
 
 // =====================================
-// SEND USING RESEND
+// SEND USING BREVO SMTP
 // =====================================
 
 async function sendOtpEmail({
@@ -116,28 +120,34 @@ async function sendOtpEmail({
   expiresInMinutes = 10,
 }) {
   if (!isConfigured()) {
-    throw new Error("Email delivery is not configured. Set RESEND_API_KEY.");
+    throw new Error("Email delivery is not configured. Check SMTP environment variables.");
   }
 
-  const { apiKey, from } = readConfig();
+  const { host, port, user, pass, from } = readConfig();
 
   try {
-    const resend = new Resend(apiKey);
+    const transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      auth: {
+        user,
+        pass,
+      },
+    });
 
-    const { data, error } = await resend.emails.send({
-      from,
-      to: [to],
+    const info = await transporter.sendMail({
+      from: {
+        name: "PeerNest",
+        address: from,
+      },
+      to,
       subject: "Your PeerNest verification code",
       text: buildText({ otp, collegeName, expiresInMinutes }),
       html: buildHtml({ otp, collegeName, expiresInMinutes }),
     });
 
-    if (error) {
-      console.error("OTP email delivery failed:", error.message);
-      throw new Error("Resend delivery failed");
-    }
-
-    console.log("PeerNest OTP email accepted by Resend:", data?.id);
+    console.log("PeerNest OTP email sent:", info.messageId);
   } catch (error) {
     console.error(
       "OTP email delivery failed:",
