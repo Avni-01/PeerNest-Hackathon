@@ -13,3 +13,8 @@ db.opt
 
 # Old Git history
 .git_backup/
+
+# Migration SQL is application source, not a MySQL data dump.
+# The *.sql rule above is for the XAMPP database files in the repo root.
+!studysync-backend/migrations/
+!studysync-backend/migrations/*.sql

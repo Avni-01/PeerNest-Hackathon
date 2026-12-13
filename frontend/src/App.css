@@ -658,3 +658,180 @@
         font-size: 14px;
     }
 }
+
+/* ================================================
+   PEERNEST — COLLEGE EMAIL OTP VERIFICATION
+   Append-only. No existing rule is modified.
+   ================================================ */
+
+.otp-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 80vh;
+    padding: 16px;
+}
+
+.otp-card {
+    width: 100%;
+    max-width: 460px;
+    padding: 32px 28px;
+    background: #171021;
+    border: 1px solid #3d2a5c;
+    border-radius: 18px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+
+.otp-eyebrow {
+    display: inline-block;
+    margin-bottom: 14px;
+    padding: 4px 12px;
+    color: #d8b4fe;
+    background: #241a32;
+    border: 1px solid #69428d;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.otp-title {
+    margin: 0 0 10px;
+    color: #f5f0ff;
+    font-size: 26px;
+    line-height: 1.25;
+}
+
+.otp-subtitle {
+    margin: 0 0 20px;
+    color: #b9a8d8;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.otp-email {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 20px;
+    padding: 12px 14px;
+    background: #241a32;
+    border: 1px solid #69428d;
+    border-radius: 10px;
+}
+
+.otp-email-label {
+    color: #a58fc4;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.otp-email-value {
+    color: #f0e6ff;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.otp-input {
+    width: 100%;
+    padding: 14px 12px;
+    color: #f5f0ff;
+    background: #100b19;
+    border: 1px solid #69428d;
+    border-radius: 12px;
+    font-family: "Courier New", monospace;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 12px;
+    text-align: center;
+    text-indent: 12px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.otp-input::placeholder {
+    color: #4a3a66;
+}
+
+.otp-input:focus {
+    border-color: #a568ec;
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+}
+
+.otp-hint {
+    display: block;
+    margin-top: 8px;
+    color: #8f7fac;
+    font-size: 12px;
+}
+
+.otp-submit {
+    width: 100%;
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.otp-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.otp-link {
+    padding: 6px 4px;
+    color: #c9a7ff;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.otp-link:hover:not(:disabled) {
+    color: #e6d0ff;
+    text-decoration: underline;
+}
+
+.otp-link:disabled {
+    color: #6f6088;
+    cursor: not-allowed;
+}
+
+.otp-divider {
+    color: #4a3a66;
+    font-size: 13px;
+}
+
+@media (max-width: 480px) {
+    .otp-card {
+        padding: 24px 18px;
+        border-radius: 14px;
+    }
+
+    .otp-title {
+        font-size: 22px;
+    }
+
+    .otp-input {
+        font-size: 22px;
+        letter-spacing: 8px;
+        text-indent: 8px;
+    }
+
+    .otp-actions {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .otp-divider {
+        display: none;
+    }
+}

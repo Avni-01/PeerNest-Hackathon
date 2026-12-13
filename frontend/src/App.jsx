@@ -12,10 +12,15 @@ import Matches from "./pages/Matches";
 import Connections from "./pages/Connections";
 import Chats from "./pages/Chats";
 import Groups from "./pages/Groups";
-import Notifications from "./pages/Notifications";
+import VerifyEmail from "./pages/VerifyEmail";
+
+
 
 function App() {
+  const [pendingEmail, setPendingEmail] = useState("");
+
   const [screen, setScreen] = useState(
+
     localStorage.getItem("token") &&
     localStorage.getItem("studentID")
       ? "dashboard"
@@ -53,10 +58,28 @@ function App() {
   } else if (screen === "register") {
     content = (
       <Register
-        onRegistered={() => setScreen("login")}
+        onOtpSent={(details) => {
+          setPendingEmail(details?.email || "");
+          setScreen("verify");
+        }}
         onLogin={() => setScreen("login")}
       />
     );
+  } else if (screen === "verify") {
+    content = (
+      <VerifyEmail
+        email={pendingEmail}
+        onVerified={() => {
+          setPendingEmail("");
+          setScreen("login");
+        }}
+        onChangeEmail={() => {
+          setPendingEmail("");
+          setScreen("register");
+        }}
+      />
+    );
+
   } else if (screen === "dashboard") {
     content = (
       <Dashboard

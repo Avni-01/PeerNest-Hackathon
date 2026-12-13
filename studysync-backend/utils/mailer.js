@@ -1,5 +1,7 @@
 
-const nodemailer = require("nodemailer");
+// =====================================
+// PEERNEST — BREVO HTTPS EMAIL API
+// =====================================
 
 // =====================================
 // CONFIGURATION
@@ -7,18 +9,14 @@ const nodemailer = require("nodemailer");
 
 function readConfig() {
   return {
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT || 587),
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
+    apiKey: process.env.BREVO_API_KEY,
     from: process.env.EMAIL_FROM,
   };
 }
 
 function isConfigured() {
-  const { host, port, user, pass, from } = readConfig();
-
-  return Boolean(host && port && user && pass && from);
+  const { apiKey, from } = readConfig();
+  return Boolean(apiKey && from);
 }
 
 // =====================================
@@ -110,7 +108,7 @@ function buildText({ otp, collegeName, expiresInMinutes }) {
 }
 
 // =====================================
-// SEND USING BREVO SMTP
+// SEND USING BREVO HTTPS API
 // =====================================
 
 async function sendOtpEmail({
@@ -120,34 +118,65 @@ async function sendOtpEmail({
   expiresInMinutes = 10,
 }) {
   if (!isConfigured()) {
-    throw new Error("Email delivery is not configured. Check SMTP environment variables.");
+    throw new Error(
+      "Email delivery is not configured. Check BREVO_API_KEY and EMAIL_FROM."
+    );
   }
 
-  const { host, port, user, pass, from } = readConfig();
+  const { apiKey, from } = readConfig();
 
   try {
-    const transporter = nodemailer.createTransport({
-      host,
-      port,
-      secure: port === 465,
-      auth: {
-        user,
-        pass,
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "accept": "application/json",
+        "api-key": apiKey,
+        "content-type": "application/json",
       },
+      body: JSON.stringify({
+        sender: {
+          name: "PeerNest",
+          email: from,
+        },
+        to: [
+          {
+            email: to,
+          },
+        ],
+        subject: "Your PeerNest verification code",
+        textContent: buildText({
+          otp,
+          collegeName,
+          expiresInMinutes,
+        }),
+        htmlContent: buildHtml({
+          otp,
+          collegeName,
+          expiresInMinutes,
+        }),
+      }),
     });
 
-    const info = await transporter.sendMail({
-      from: {
-        name: "PeerNest",
-        address: from,
-      },
-      to,
-      subject: "Your PeerNest verification code",
-      text: buildText({ otp, collegeName, expiresInMinutes }),
-      html: buildHtml({ otp, collegeName, expiresInMinutes }),
-    });
+    const responseText = await response.text();
 
-    console.log("PeerNest OTP email sent:", info.messageId);
+    if (!response.ok) {
+      console.error(
+        "Brevo API error:",
+        response.status,
+        responseText.slice(0, 1000)
+      );
+
+      throw new Error(`Brevo API returned status ${response.status}`);
+    }
+
+    let result = {};
+    try {
+      result = responseText ? JSON.parse(responseText) : {};
+    } catch {
+      // Successful response; response body wasn't JSON.
+    }
+
+    console.log("PeerNest OTP email accepted by Brevo:", result.messageId || "Accepted");
   } catch (error) {
     console.error(
       "OTP email delivery failed:",
