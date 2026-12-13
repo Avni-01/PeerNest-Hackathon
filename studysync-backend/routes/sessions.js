@@ -27,7 +27,7 @@ router.post("/", (req, res) => {
     }
 
     const query = `
-        INSERT INTO Sessions
+        INSERT INTO sessions
         (GroupID, SessionDate, SessionTime, Venue)
         VALUES (?, ?, ?, ?)
     `;
@@ -83,7 +83,7 @@ router.get("/group/:groupID", (req, res) => {
             SessionDate,
             SessionTime,
             Venue
-        FROM Sessions
+        FROM sessions
         WHERE GroupID = ?
         ORDER BY SessionDate, SessionTime
     `;
@@ -136,7 +136,7 @@ router.post("/attendance", (req, res) => {
     // =================================================
     const checkQuery = `
         SELECT AttendanceID, Status
-        FROM Attendance
+        FROM attendance
         WHERE SessionID = ?
         AND StudentID = ?
     `;
@@ -168,7 +168,7 @@ router.post("/attendance", (req, res) => {
             // INSERT ATTENDANCE
             // =================================================
             const query = `
-                INSERT INTO Attendance
+                INSERT INTO attendance
                 (SessionID, StudentID, Status)
                 VALUES (?, ?, ?)
             `;
@@ -229,7 +229,7 @@ router.get(
                 a.StudentID,
                 s.Name,
                 a.Status
-            FROM Attendance a
+            FROM attendance a
             JOIN student s
                 ON a.StudentID = s.StudentID
             WHERE a.SessionID = ?

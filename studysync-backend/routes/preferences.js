@@ -38,7 +38,7 @@ router.post("/", (req, res) => {
 
     const checkQuery = `
         SELECT PreferenceID
-        FROM Preferences
+        FROM preferences
         WHERE StudentID = ?
     `;
 
@@ -62,7 +62,7 @@ router.post("/", (req, res) => {
             // =================================================
             if (results.length > 0) {
                 const updateQuery = `
-                    UPDATE Preferences
+                    UPDATE preferences
                     SET
                         PreferredStudyStyle = ?,
                         PreferredGroupSize = ?,
@@ -105,7 +105,7 @@ router.post("/", (req, res) => {
             // INSERT NEW PREFERENCES
             // =================================================
             const insertQuery = `
-                INSERT INTO Preferences
+                INSERT INTO preferences
                 (
                     StudentID,
                     PreferredStudyStyle,
@@ -168,7 +168,7 @@ router.get("/:studentID", (req, res) => {
             PreferredStudyStyle,
             PreferredGroupSize,
             PreferredLocation
-        FROM Preferences
+        FROM preferences
         WHERE StudentID = ?
     `;
 

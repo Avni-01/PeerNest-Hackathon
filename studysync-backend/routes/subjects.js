@@ -12,7 +12,7 @@ router.get("/", (req, res) => {
         SELECT
             SubjectID,
             SubjectName
-        FROM Subjects
+        FROM subjects
         ORDER BY SubjectName
     `;
 
@@ -58,8 +58,8 @@ router.get(
                 ss.StudentID,
                 ss.SubjectID,
                 s.SubjectName
-            FROM StudentSubjects ss
-            JOIN Subjects s
+            FROM studentsubjects ss
+            JOIN subjects s
                 ON ss.SubjectID = s.SubjectID
             WHERE ss.StudentID = ?
             ORDER BY s.SubjectName
@@ -123,7 +123,7 @@ router.post(
         // DELETE OLD SUBJECTS
         // =================================================
         const deleteSQL = `
-            DELETE FROM StudentSubjects
+            DELETE FROM studentsubjects
             WHERE StudentID = ?
         `;
 
@@ -155,7 +155,7 @@ router.post(
                     );
 
                 const insertSQL = `
-                    INSERT INTO StudentSubjects
+                    INSERT INTO studentsubjects
                     (StudentID, SubjectID)
                     VALUES ?
                 `;

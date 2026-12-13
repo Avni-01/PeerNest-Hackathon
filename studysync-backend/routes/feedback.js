@@ -25,7 +25,7 @@ router.get("/session/:sessionID", (req, res) => {
             f.Comments,
             f.SubmittedDate,
             s.Name
-        FROM Feedback f
+        FROM feedback f
         LEFT JOIN student s
             ON s.StudentID = f.StudentID
         WHERE f.SessionID = ?
@@ -87,7 +87,7 @@ router.post("/", (req, res) => {
             : "";
 
     const query = `
-        INSERT INTO Feedback
+        INSERT INTO feedback
             (SessionID, StudentID, Rating, Comments)
         VALUES (?, ?, ?, ?)
     `;

@@ -32,7 +32,7 @@ router.post("/personal", (req, res) => {
 
     const connectionQuery = `
         SELECT RequestID
-        FROM ConnectionRequests
+        FROM connectionrequests
         WHERE Status = 'Accepted'
         AND (
             (SenderID = ? AND ReceiverID = ?)
@@ -62,17 +62,17 @@ router.post("/personal", (req, res) => {
 
             const checkChatQuery = `
                 SELECT c.ChatID
-                FROM Chats c
-                JOIN ChatMembers cm1
+                FROM chats c
+                JOIN chatmembers cm1
                     ON c.ChatID = cm1.ChatID
-                JOIN ChatMembers cm2
+                JOIN chatmembers cm2
                     ON c.ChatID = cm2.ChatID
                 WHERE c.ChatType = 'Personal'
                   AND cm1.StudentID = ?
                   AND cm2.StudentID = ?
                   AND (
                       SELECT COUNT(*)
-                      FROM ChatMembers cm
+                      FROM chatmembers cm
                       WHERE cm.ChatID = c.ChatID
                   ) = 2
                 LIMIT 1
@@ -97,7 +97,7 @@ router.post("/personal", (req, res) => {
                     }
 
                     const createChatQuery = `
-                        INSERT INTO Chats
+                        INSERT INTO chats
                             (ChatType, GroupID, CreatedBy)
                         VALUES ('Personal', NULL, ?)
                     `;
@@ -116,7 +116,7 @@ router.post("/personal", (req, res) => {
                             const chatID = result.insertId;
 
                             const addMembersQuery = `
-                                INSERT INTO ChatMembers
+                                INSERT INTO chatmembers
                                     (ChatID, StudentID)
                                 VALUES (?, ?), (?, ?)
                             `;
@@ -180,21 +180,21 @@ router.get("/unread/:studentID", (req, res) => {
         SELECT
             other.StudentID AS OtherStudentID,
             COUNT(m.MessageID) AS UnreadCount
-        FROM ChatMembers mine
+        FROM chatmembers mine
 
-        JOIN Chats c
+        JOIN chats c
             ON c.ChatID = mine.ChatID
             AND c.ChatType = 'Personal'
 
-        JOIN ChatMembers other
+        JOIN chatmembers other
             ON other.ChatID = mine.ChatID
             AND other.StudentID <> mine.StudentID
 
-        JOIN Messages m
+        JOIN messages m
             ON m.ChatID = mine.ChatID
             AND m.SenderID = other.StudentID
 
-        LEFT JOIN ChatReadStatus crs
+        LEFT JOIN chatreadstatus crs
             ON crs.ChatID = mine.ChatID
             AND crs.StudentID = mine.StudentID
 
@@ -251,7 +251,7 @@ router.put("/:chatID/read", (req, res) => {
 
     const memberQuery = `
         SELECT ChatID
-        FROM ChatMembers
+        FROM chatmembers
         WHERE ChatID = ? AND StudentID = ?
     `;
 
@@ -271,7 +271,7 @@ router.put("/:chatID/read", (req, res) => {
         }
 
         const readQuery = `
-            INSERT INTO ChatReadStatus
+            INSERT INTO chatreadstatus
                 (ChatID, StudentID, LastReadAt)
             VALUES (?, ?, NOW())
             ON DUPLICATE KEY UPDATE
@@ -335,7 +335,7 @@ router.post("/message", (req, res) => {
 
     const memberQuery = `
         SELECT ChatID
-        FROM ChatMembers
+        FROM chatmembers
         WHERE ChatID = ? AND StudentID = ?
     `;
 
@@ -355,7 +355,7 @@ router.post("/message", (req, res) => {
         }
 
         const insertMessageQuery = `
-            INSERT INTO Messages
+            INSERT INTO messages
                 (ChatID, SenderID, MessageText)
             VALUES (?, ?, ?)
         `;
@@ -373,13 +373,13 @@ router.post("/message", (req, res) => {
                 }
 
                 const notificationQuery = `
-                    INSERT INTO Notifications
+                    INSERT INTO notifications
                         (StudentID, Message, Status)
                     SELECT
                         cm.StudentID,
                         CONCAT(s.Name, ' sent you a message'),
                         'Unread'
-                    FROM ChatMembers cm
+                    FROM chatmembers cm
                     JOIN student s
                         ON s.StudentID = ?
                     WHERE cm.ChatID = ?
@@ -432,7 +432,7 @@ router.get("/:chatID/messages", (req, res) => {
 
     const memberQuery = `
         SELECT ChatID
-        FROM ChatMembers
+        FROM chatmembers
         WHERE ChatID = ? AND StudentID = ?
     `;
 
@@ -459,7 +459,7 @@ router.get("/:chatID/messages", (req, res) => {
                 s.Name AS SenderName,
                 m.MessageText,
                 m.SentAt
-            FROM Messages m
+            FROM messages m
             JOIN student s
                 ON s.StudentID = m.SenderID
             WHERE m.ChatID = ?

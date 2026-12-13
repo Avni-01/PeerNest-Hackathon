@@ -31,7 +31,7 @@ router.get("/:studentID", (req, res) => {
             sp.Hostel,
             sp.StudyGoal
         FROM student s
-        LEFT JOIN StudentProfile sp
+        LEFT JOIN studentprofile sp
             ON s.StudentID = sp.StudentID
         WHERE s.StudentID = ?
     `;
@@ -107,7 +107,7 @@ router.post("/", (req, res) => {
 
             // Insert the profile, or update it if it already exists
             const sql = `
-                INSERT INTO StudentProfile
+                INSERT INTO studentprofile
                     (StudentID, CGPA, Hostel, StudyGoal)
                 VALUES (?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE

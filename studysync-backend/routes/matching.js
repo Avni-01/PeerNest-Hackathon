@@ -35,9 +35,9 @@ router.get("/:studentID", (req, res) => {
         FROM student s
         LEFT JOIN college c
             ON s.CollegeID = c.CollegeID
-        LEFT JOIN StudentProfile p
+        LEFT JOIN studentprofile p
             ON s.StudentID = p.StudentID
-        LEFT JOIN Preferences pref
+        LEFT JOIN preferences pref
             ON s.StudentID = pref.StudentID
         WHERE s.StudentID = ?
     `;
@@ -63,7 +63,7 @@ router.get("/:studentID", (req, res) => {
         // =================================================
         const currentSubjectsQuery = `
             SELECT SubjectID
-            FROM StudentSubjects
+            FROM studentsubjects
             WHERE StudentID = ?
         `;
 
@@ -87,7 +87,7 @@ router.get("/:studentID", (req, res) => {
                 // =============================================
                 const currentAvailabilityQuery = `
                     SELECT DayOfWeek, StartTime, EndTime
-                    FROM Availability
+                    FROM availability
                     WHERE StudentID = ?
                 `;
 
@@ -126,9 +126,9 @@ router.get("/:studentID", (req, res) => {
                             FROM student s
                             LEFT JOIN college c
                                 ON s.CollegeID = c.CollegeID
-                            LEFT JOIN StudentProfile p
+                            LEFT JOIN studentprofile p
                                 ON s.StudentID = p.StudentID
-                            LEFT JOIN Preferences pref
+                            LEFT JOIN preferences pref
                                 ON s.StudentID = pref.StudentID
                             WHERE s.StudentID != ?
                         `;
@@ -162,8 +162,8 @@ router.get("/:studentID", (req, res) => {
                                         SELECT
                                             ss.SubjectID,
                                             sub.SubjectName
-                                        FROM StudentSubjects ss
-                                        JOIN Subjects sub
+                                        FROM studentsubjects ss
+                                        JOIN subjects sub
                                             ON ss.SubjectID = sub.SubjectID
                                         WHERE ss.StudentID = ?
                                     `;
@@ -214,7 +214,7 @@ router.get("/:studentID", (req, res) => {
                                                     DayOfWeek,
                                                     StartTime,
                                                     EndTime
-                                                FROM Availability
+                                                FROM availability
                                                 WHERE StudentID = ?
                                             `;
 

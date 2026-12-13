@@ -32,7 +32,7 @@ router.post("/request", (req, res) => {
 
     const checkQuery = `
         SELECT RequestID
-        FROM ConnectionRequests
+        FROM connectionrequests
         WHERE (SenderID = ? AND ReceiverID = ?)
            OR (SenderID = ? AND ReceiverID = ?)
         LIMIT 1
@@ -56,7 +56,7 @@ router.post("/request", (req, res) => {
             }
 
             const insertQuery = `
-                INSERT INTO ConnectionRequests
+                INSERT INTO connectionrequests
                     (SenderID, ReceiverID, Status)
                 VALUES (?, ?, 'Pending')
             `;
@@ -73,7 +73,7 @@ router.post("/request", (req, res) => {
                     }
 
                     const notificationQuery = `
-                        INSERT INTO Notifications
+                        INSERT INTO notifications
                             (StudentID, Message, Status)
                         SELECT
                             ?,
@@ -131,7 +131,7 @@ router.get("/:studentID", (req, res) => {
                 WHEN cr.SenderID = ? THEN receiver.Name
                 ELSE sender.Name
             END AS Name
-        FROM ConnectionRequests cr
+        FROM connectionrequests cr
         JOIN student sender
             ON cr.SenderID = sender.StudentID
         JOIN student receiver
@@ -180,7 +180,7 @@ router.put("/accept/:requestID", (req, res) => {
 
     const findQuery = `
         SELECT RequestID, SenderID, ReceiverID, Status
-        FROM ConnectionRequests
+        FROM connectionrequests
         WHERE RequestID = ?
     `;
 
@@ -213,7 +213,7 @@ router.put("/accept/:requestID", (req, res) => {
         }
 
         const updateQuery = `
-            UPDATE ConnectionRequests
+            UPDATE connectionrequests
             SET Status = 'Accepted'
             WHERE RequestID = ? AND Status = 'Pending'
         `;
@@ -233,7 +233,7 @@ router.put("/accept/:requestID", (req, res) => {
             }
 
             const notificationQuery = `
-                INSERT INTO Notifications
+                INSERT INTO notifications
                     (StudentID, Message, Status)
                 SELECT
                     ?,
@@ -284,7 +284,7 @@ router.put("/reject/:requestID", (req, res) => {
     }
 
     const query = `
-        UPDATE ConnectionRequests
+        UPDATE connectionrequests
         SET Status = 'Rejected'
         WHERE RequestID = ?
           AND ReceiverID = ?

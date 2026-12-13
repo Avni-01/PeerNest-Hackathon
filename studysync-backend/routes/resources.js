@@ -28,7 +28,7 @@ router.post("/", (req, res) => {
     }
 
     const query = `
-        INSERT INTO Resources
+        INSERT INTO resources
         (GroupID, Title, FilePath, UploadedBy)
         VALUES (?, ?, ?, ?)
     `;
@@ -86,7 +86,7 @@ router.get("/group/:groupID", (req, res) => {
             r.UploadDate,
             r.UploadedBy,
             s.Name AS UploaderName
-        FROM Resources r
+        FROM resources r
         JOIN student s
             ON r.UploadedBy = s.StudentID
         WHERE r.GroupID = ?

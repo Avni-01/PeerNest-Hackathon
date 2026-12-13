@@ -38,7 +38,7 @@ router.post("/", (req, res) => {
     }
 
     const sql = `
-        INSERT INTO Availability
+        INSERT INTO availability
         (
             StudentID,
             DayOfWeek,
@@ -98,7 +98,7 @@ router.get("/:studentID", (req, res) => {
             DayOfWeek,
             StartTime,
             EndTime
-        FROM Availability
+        FROM availability
         WHERE StudentID = ?
         ORDER BY DayOfWeek, StartTime
     `;
