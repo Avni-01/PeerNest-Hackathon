@@ -5,7 +5,7 @@ import GroupChat from "./GroupChat";
 import Sessions from "./Sessions";
 import Resources from "./Resources";
 
-const API = "http://localhost:5000/api";
+const API = "https://peernest-hackathon-1.onrender.com/api";
 
 function Groups() {
   const studentID = Number(localStorage.getItem("studentID"));

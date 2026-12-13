@@ -23,7 +23,7 @@ const GroupChat = ({ chatID, groupName }) => {
             setErrorMessage("");
 
             const response = await axios.get(
-                `http://localhost:5000/api/chats/${chatID}/messages`,
+                `https://peernest-hackathon-1.onrender.com/api/chats/${chatID}/messages`,
                 { params: { studentID } }
             );
 
@@ -57,7 +57,7 @@ const GroupChat = ({ chatID, groupName }) => {
             setErrorMessage("");
 
             await axios.post(
-                "http://localhost:5000/api/chats/message",
+                "https://peernest-hackathon-1.onrender.com/api/chats/message",
                 {
                     chatID: Number(chatID),
                     senderID: studentID,

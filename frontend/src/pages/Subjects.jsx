@@ -47,7 +47,7 @@ function Subjects() {
 
             const allSubjectsResponse =
                 await axios.get(
-                    "http://localhost:5000/api/subjects"
+                    "https://peernest-hackathon-1.onrender.com/api/subjects"
                 );
 
             setSubjects(
@@ -62,7 +62,7 @@ function Subjects() {
 
             const studentSubjectsResponse =
                 await axios.get(
-                    `http://localhost:5000/api/subjects/student/${studentID}`
+                    `https://peernest-hackathon-1.onrender.com/api/subjects/student/${studentID}`
                 );
 
             const studentSubjects =
@@ -170,7 +170,7 @@ function Subjects() {
 
             const response =
                 await axios.post(
-                    "http://localhost:5000/api/subjects/student",
+                    "https://peernest-hackathon-1.onrender.com/api/subjects/student",
                     {
                         studentID:
                             studentID,

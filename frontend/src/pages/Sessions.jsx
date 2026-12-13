@@ -42,7 +42,7 @@ function Sessions({ group }) {
             setLoading(true);
 
             const response = await axios.get(
-                `http://localhost:5000/api/sessions/group/${group.GroupID}`
+                `https://peernest-hackathon-1.onrender.com/api/sessions/group/${group.GroupID}`
             );
 
             console.log(
@@ -102,7 +102,7 @@ function Sessions({ group }) {
             setCreating(true);
 
             const response = await axios.post(
-                "http://localhost:5000/api/sessions",
+                "https://peernest-hackathon-1.onrender.com/api/sessions",
                 {
                     groupID: group.GroupID,
                     sessionDate: sessionDate,
@@ -154,7 +154,7 @@ function Sessions({ group }) {
         try {
 
             const response = await axios.get(
-                `http://localhost:5000/api/sessions/${session.SessionID}/attendance`
+                `https://peernest-hackathon-1.onrender.com/api/sessions/${session.SessionID}/attendance`
             );
 
             console.log(
@@ -217,7 +217,7 @@ function Sessions({ group }) {
         try {
 
             const response = await axios.post(
-                "http://localhost:5000/api/sessions/attendance",
+                "https://peernest-hackathon-1.onrender.com/api/sessions/attendance",
                 {
                     sessionID:
                         selectedSession.SessionID,

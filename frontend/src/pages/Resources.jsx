@@ -31,7 +31,7 @@ function Resources({ group }) {
             setLoading(true);
 
             const response = await axios.get(
-                `http://localhost:5000/api/resources/group/${group.GroupID}`
+                `https://peernest-hackathon-1.onrender.com/api/resources/group/${group.GroupID}`
             );
 
             console.log(
@@ -98,7 +98,7 @@ function Resources({ group }) {
             setAdding(true);
 
             const response = await axios.post(
-                "http://localhost:5000/api/resources",
+                "https://peernest-hackathon-1.onrender.com/api/resources",
                 {
                     groupID: group.GroupID,
                     title: title,

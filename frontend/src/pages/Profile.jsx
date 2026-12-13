@@ -40,7 +40,7 @@ function Profile() {
             setErrorMessage("");
 
             const response = await axios.get(
-                `http://localhost:5000/api/profile/${studentID}`
+                `https://peernest-hackathon-1.onrender.com/api/profile/${studentID}`
             );
 
             const data = response.data;
@@ -116,7 +116,7 @@ function Profile() {
             setSaving(true);
 
             const response = await axios.post(
-                "http://localhost:5000/api/profile",
+                "https://peernest-hackathon-1.onrender.com/api/profile",
                 {
                     studentID: Number(studentID),
                     cgpa: Number(formData.cgpa),

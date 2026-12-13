@@ -95,7 +95,7 @@ function Register({ onRegistered, onLogin }) {
       setLoading(true);
 
       const response = await axios.post(
-        "http://localhost:5000/api/auth/register",
+        "https://peernest-hackathon-1.onrender.com/api/auth/register",
         {
           collegeID: collegeID,
           name: formData.name.trim(),

@@ -28,7 +28,7 @@ function Preferences() {
 
         try {
             const response = await axios.get(
-                `http://localhost:5000/api/preferences/${studentID}`
+                `https://peernest-hackathon-1.onrender.com/api/preferences/${studentID}`
             );
 
             const data = response.data;
@@ -116,7 +116,7 @@ function Preferences() {
             setSaving(true);
 
             const response = await axios.post(
-                "http://localhost:5000/api/preferences",
+                "https://peernest-hackathon-1.onrender.com/api/preferences",
                 {
                     studentID: studentID,
                     preferredStudyStyle:

@@ -27,7 +27,7 @@ function Feedback({ session, onBack }) {
             setErrorMessage("");
 
             const response = await axios.get(
-                `http://localhost:5000/api/feedback/session/${sessionID}`
+                `https://peernest-hackathon-1.onrender.com/api/feedback/session/${sessionID}`
             );
 
             const data = response.data;
@@ -86,7 +86,7 @@ function Feedback({ session, onBack }) {
             setSuccessMessage("");
 
             const response = await axios.post(
-                "http://localhost:5000/api/feedback",
+                "https://peernest-hackathon-1.onrender.com/api/feedback",
                 {
                     sessionID: Number(sessionID),
                     studentID: Number(studentID),

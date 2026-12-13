@@ -36,7 +36,7 @@ function Login({ onLogin, onRegister }) {
       setLoading(true);
 
       const response = await axios.post(
-        "http://localhost:5000/api/auth/login",
+        "https://peernest-hackathon-1.onrender.com/api/auth/login",
         {
           email: formData.email.trim(),
           password: formData.password,
