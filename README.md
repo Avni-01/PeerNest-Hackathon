@@ -54,7 +54,7 @@ Currently under development as part of the Rack It Up 2026 Hackathon.
 
 ## 👥 Team
 
-Developed by Team PeerNest.
+Developed by Team Diet Code.
 
 ---
 
