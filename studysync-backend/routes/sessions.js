@@ -230,7 +230,7 @@ router.get(
                 s.Name,
                 a.Status
             FROM Attendance a
-            JOIN Student s
+            JOIN student s
                 ON a.StudentID = s.StudentID
             WHERE a.SessionID = ?
             ORDER BY s.Name

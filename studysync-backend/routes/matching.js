@@ -32,8 +32,8 @@ router.get("/:studentID", (req, res) => {
             pref.PreferredStudyStyle,
             pref.PreferredGroupSize,
             pref.PreferredLocation
-        FROM Student s
-        LEFT JOIN College c
+        FROM student s
+        LEFT JOIN college c
             ON s.CollegeID = c.CollegeID
         LEFT JOIN StudentProfile p
             ON s.StudentID = p.StudentID
@@ -123,8 +123,8 @@ router.get("/:studentID", (req, res) => {
                                 pref.PreferredStudyStyle,
                                 pref.PreferredGroupSize,
                                 pref.PreferredLocation
-                            FROM Student s
-                            LEFT JOIN College c
+                            FROM student s
+                            LEFT JOIN college c
                                 ON s.CollegeID = c.CollegeID
                             LEFT JOIN StudentProfile p
                                 ON s.StudentID = p.StudentID

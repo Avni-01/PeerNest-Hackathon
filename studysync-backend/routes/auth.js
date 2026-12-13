@@ -91,7 +91,7 @@ router.post("/register", async (req, res) => {
   try {
     // Check whether the detected college exists.
     db.query(
-      "SELECT CollegeID FROM College WHERE CollegeID = ?",
+      "SELECT CollegeID FROM college WHERE CollegeID = ?",
       [collegeID],
       (collegeError, colleges) => {
         if (collegeError) {
@@ -112,7 +112,7 @@ router.post("/register", async (req, res) => {
 
         // Check whether email is already registered.
         db.query(
-          "SELECT StudentID FROM Student WHERE Email = ?",
+          "SELECT StudentID FROM student WHERE Email = ?",
           [normalizedEmail],
           async (emailError, students) => {
             if (emailError) {
@@ -135,7 +135,7 @@ router.post("/register", async (req, res) => {
               const hashedPassword = await bcrypt.hash(password, 10);
 
               const insertSQL = `
-                INSERT INTO Student
+                INSERT INTO student
                 (
                   CollegeID,
                   Name,
@@ -239,7 +239,7 @@ router.post("/login", (req, res) => {
 
   const sql = `
     SELECT StudentID, Name, Email, Password, CollegeID
-    FROM Student
+    FROM student
     WHERE Email = ?
   `;
 

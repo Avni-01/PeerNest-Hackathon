@@ -79,7 +79,7 @@ router.post("/request", (req, res) => {
                             ?,
                             CONCAT(Name, ' sent you a connection request'),
                             'Unread'
-                        FROM Student
+                        FROM student
                         WHERE StudentID = ?
                     `;
 
@@ -132,9 +132,9 @@ router.get("/:studentID", (req, res) => {
                 ELSE sender.Name
             END AS Name
         FROM ConnectionRequests cr
-        JOIN Student sender
+        JOIN student sender
             ON cr.SenderID = sender.StudentID
-        JOIN Student receiver
+        JOIN student receiver
             ON cr.ReceiverID = receiver.StudentID
         WHERE cr.SenderID = ? OR cr.ReceiverID = ?
         ORDER BY cr.RequestDate DESC
@@ -239,7 +239,7 @@ router.put("/accept/:requestID", (req, res) => {
                     ?,
                     CONCAT(Name, ' accepted your connection request'),
                     'Unread'
-                FROM Student
+                FROM student
                 WHERE StudentID = ?
             `;
 

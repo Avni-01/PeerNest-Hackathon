@@ -30,7 +30,7 @@ router.get("/:studentID", (req, res) => {
             sp.CGPA,
             sp.Hostel,
             sp.StudyGoal
-        FROM Student s
+        FROM student s
         LEFT JOIN StudentProfile sp
             ON s.StudentID = sp.StudentID
         WHERE s.StudentID = ?
@@ -88,7 +88,7 @@ router.post("/", (req, res) => {
 
     // Check that the student exists
     db.query(
-        "SELECT StudentID FROM Student WHERE StudentID = ?",
+        "SELECT StudentID FROM student WHERE StudentID = ?",
         [Number(studentID)],
         (studentErr, students) => {
             if (studentErr) {

@@ -87,7 +87,7 @@ router.get("/group/:groupID", (req, res) => {
             r.UploadedBy,
             s.Name AS UploaderName
         FROM Resources r
-        JOIN Student s
+        JOIN student s
             ON r.UploadedBy = s.StudentID
         WHERE r.GroupID = ?
         ORDER BY r.UploadDate DESC

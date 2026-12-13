@@ -26,7 +26,7 @@ router.get("/session/:sessionID", (req, res) => {
             f.SubmittedDate,
             s.Name
         FROM Feedback f
-        LEFT JOIN Student s
+        LEFT JOIN student s
             ON s.StudentID = f.StudentID
         WHERE f.SessionID = ?
         ORDER BY f.SubmittedDate DESC

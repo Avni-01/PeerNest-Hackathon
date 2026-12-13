@@ -380,7 +380,7 @@ router.post("/message", (req, res) => {
                         CONCAT(s.Name, ' sent you a message'),
                         'Unread'
                     FROM ChatMembers cm
-                    JOIN Student s
+                    JOIN student s
                         ON s.StudentID = ?
                     WHERE cm.ChatID = ?
                       AND cm.StudentID <> ?
@@ -460,7 +460,7 @@ router.get("/:chatID/messages", (req, res) => {
                 m.MessageText,
                 m.SentAt
             FROM Messages m
-            JOIN Student s
+            JOIN student s
                 ON s.StudentID = m.SenderID
             WHERE m.ChatID = ?
             ORDER BY m.SentAt ASC, m.MessageID ASC
