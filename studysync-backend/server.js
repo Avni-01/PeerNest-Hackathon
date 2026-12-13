@@ -79,6 +79,42 @@ app.get("/api/feedback-test", (req, res) => {
   });
 });
 
+
+
+const net = require("net");
+
+app.get("/api/smtp-test", (req, res) => {
+  const results = {};
+
+  function testPort(port) {
+    return new Promise((resolve) => {
+      const socket = net.connect(port, "smtp.gmail.com");
+      socket.setTimeout(10000);
+
+      socket.on("connect", () => {
+        socket.destroy();
+        resolve("CONNECTED");
+      });
+
+      socket.on("timeout", () => {
+        socket.destroy();
+        resolve("TIMEOUT");
+      });
+
+      socket.on("error", (error) => {
+        resolve(error.code || "CONNECTION ERROR");
+      });
+    });
+  }
+
+  Promise.all([testPort(465), testPort(587)]).then(([ssl, starttls]) => {
+    res.json({
+      gmail_port_465: ssl,
+      gmail_port_587: starttls
+    });
+  });
+});
+
 // ============================
 // SERVER
 // ============================
