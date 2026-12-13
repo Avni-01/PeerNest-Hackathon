@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 
-function Register({ onRegistered, onLogin }) {
+const API_BASE = "https://peernest-hackathon-1.onrender.com/api";
+
+function Register({ onOtpSent, onLogin }) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -9,30 +11,42 @@ function Register({ onRegistered, onLogin }) {
     registrationNumber: "",
     branch: "",
     semester: "",
+    collegeID: "",
   });
 
+  const [colleges, setColleges] = useState([]);
+  const [collegesLoading, setCollegesLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  // Identify the college using the registration number prefix
-  const getCollegeID = (registrationNumber) => {
-    const regNumber = registrationNumber.trim().toUpperCase();
+  // Load the existing college records for the dropdown.
+  const loadColleges = useCallback(async () => {
+    setCollegesLoading(true);
 
-    if (regNumber.startsWith("VITV")) {
-      return "VITV";
+    try {
+      const response = await axios.get(`${API_BASE}/auth/colleges`);
+
+      setColleges(Array.isArray(response.data) ? response.data : []);
+    } catch (error) {
+      console.error(
+        "Load colleges error:",
+        error.response?.data || error.message
+      );
+
+      setErrorMessage(
+        error.response?.data?.message ||
+          "Could not load the college list. Please refresh the page."
+      );
+    } finally {
+      setCollegesLoading(false);
     }
+  }, []);
 
-    if (regNumber.startsWith("IITB")) {
-      return "IITB";
-    }
+  useEffect(() => {
+    loadColleges();
+  }, [loadColleges]);
 
-    if (regNumber.startsWith("SRM")) {
-      return "SRM";
-    }
-
-    return null;
-  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -76,43 +90,37 @@ function Register({ onRegistered, onLogin }) {
       return;
     }
 
-    // Automatically determine the college
+    if (!formData.collegeID) {
+      setErrorMessage("Please select your college.");
+      return;
+    }
+
     const registrationNumber = formData.registrationNumber
       .trim()
       .toUpperCase();
 
-    const collegeID = getCollegeID(registrationNumber);
-
-    if (!collegeID) {
-      setErrorMessage(
-        "Unsupported college registration number. " +
-          "Use a VITV, IITB, or SRM registration number."
-      );
-      return;
-    }
-
     try {
       setLoading(true);
 
-      const response = await axios.post(
-        "https://peernest-hackathon-1.onrender.com/api/auth/register",
-        {
-          collegeID: collegeID,
-          name: formData.name.trim(),
-          email: formData.email.trim().toLowerCase(),
-          password: formData.password,
-          registrationNumber: registrationNumber,
-          branch: formData.branch.trim() || null,
-          semester: formData.semester
-            ? Number(formData.semester)
-            : null,
-        }
-      );
+      const response = await axios.post(`${API_BASE}/auth/register`, {
+        collegeID: formData.collegeID,
+        name: formData.name.trim(),
+        email: formData.email.trim().toLowerCase(),
+        password: formData.password,
+        registrationNumber: registrationNumber,
+        branch: formData.branch.trim() || null,
+        semester: formData.semester
+          ? Number(formData.semester)
+          : null,
+      });
 
       setSuccessMessage(
         response.data.message ||
-          "Account created successfully. Please log in."
+          "Verification code sent to your college email."
       );
+
+      const pendingEmail =
+        response.data.email || formData.email.trim().toLowerCase();
 
       setFormData({
         name: "",
@@ -121,15 +129,19 @@ function Register({ onRegistered, onLogin }) {
         registrationNumber: "",
         branch: "",
         semester: "",
+        collegeID: "",
       });
 
-      setTimeout(() => {
-        if (onRegistered) {
-          onRegistered();
-        } else if (onLogin) {
-          onLogin();
-        }
-      }, 1200);
+      // Hand off to the verification screen. No account exists yet.
+      if (onOtpSent) {
+        onOtpSent({
+          email: pendingEmail,
+          collegeID: response.data.collegeID || null,
+        });
+      } else if (onLogin) {
+        onLogin();
+      }
+
     } catch (error) {
       console.error(
         "Registration error:",
@@ -145,18 +157,8 @@ function Register({ onRegistered, onLogin }) {
     }
   };
 
-  // Preview the college while the user types
-  const detectedCollegeID = getCollegeID(
-    formData.registrationNumber
-  );
-
-  const collegeNames = {
-    VITV: "VIT Vellore",
-    IITB: "IIT Bombay",
-    SRM: "SRM Institute of Science and Technology",
-  };
-
   return (
+
     <div
       className="page-container"
       style={{
@@ -201,19 +203,53 @@ function Register({ onRegistered, onLogin }) {
           </div>
 
           <div className="form-group">
-            <label htmlFor="register-email">Email *</label>
+            <label htmlFor="register-college">College *</label>
+            <select
+              id="register-college"
+              name="collegeID"
+              value={formData.collegeID}
+              onChange={handleChange}
+              disabled={loading || collegesLoading}
+              required
+            >
+              <option value="">
+                {collegesLoading
+                  ? "Loading colleges..."
+                  : "Select your college"}
+              </option>
+
+              {colleges.map((college) => (
+                <option
+                  key={college.CollegeID}
+                  value={college.CollegeID}
+                >
+                  {college.CollegeName}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="register-email">
+              College Email Address *
+            </label>
             <input
               id="register-email"
               name="email"
               type="email"
-              placeholder="Enter your email"
+              placeholder="you@yourcollege.edu"
               value={formData.email}
               onChange={handleChange}
               autoComplete="email"
               disabled={loading}
               required
             />
+            <small>
+              We send a 6-digit code to this address to confirm you
+              belong to the college you selected.
+            </small>
           </div>
+
 
           <div className="form-group">
             <label htmlFor="register-password">Password *</label>
@@ -239,29 +275,13 @@ function Register({ onRegistered, onLogin }) {
               id="register-number"
               name="registrationNumber"
               type="text"
-              placeholder="Example: VITV101 or IITB103"
+              placeholder="Enter your actual college registration number"
               value={formData.registrationNumber}
               onChange={handleChange}
               autoComplete="off"
               disabled={loading}
               required
             />
-
-            {detectedCollegeID && (
-              <small>
-                College detected:{" "}
-                <strong>{collegeNames[detectedCollegeID]}</strong>
-                {" "}({detectedCollegeID})
-              </small>
-            )}
-
-            {!detectedCollegeID &&
-              formData.registrationNumber.trim() && (
-                <small>
-                  Enter a supported registration number beginning
-                  with VITV, IITB, or SRM.
-                </small>
-              )}
           </div>
 
           <div className="form-group">
@@ -297,7 +317,8 @@ function Register({ onRegistered, onLogin }) {
             style={{ width: "100%" }}
             disabled={loading}
           >
-            {loading ? "Creating Account..." : "Sign Up"}
+            {loading ? "Sending Code..." : "Send Verification Code"}
+
           </button>
         </form>
 
