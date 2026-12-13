@@ -161,7 +161,7 @@ function Profile() {
             <h1 className="page-title">My Profile</h1>
 
             <p className="page-subtitle">
-                View and update your StudySync profile.
+                View and update your PeerNest profile.
             </p>
 
             {errorMessage && (
@@ -217,7 +217,7 @@ function Profile() {
                 <h2>Study Profile</h2>
 
                 <p className="page-subtitle">
-                    These details help StudySync find better study partners
+                    These details help PeerNest find better study partners
                     for you.
                 </p>
 

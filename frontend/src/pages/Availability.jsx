@@ -68,7 +68,7 @@ function Availability() {
   return (
     <div>
       <h1>My Availability</h1>
-      <p>Tell StudySync when you are free to study.</p>
+      <p>Tell PeerNest when you are free to study.</p>
 
       <label>Day</label><br />
       <select value={day} onChange={(e) => setDay(e.target.value)}>

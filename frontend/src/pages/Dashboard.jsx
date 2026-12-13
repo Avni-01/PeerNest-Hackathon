@@ -68,7 +68,7 @@ function Dashboard(props) {
         </button>
 
         <span className="dash-eyebrow">✦ DASHBOARD ✦</span>
-        <h1 className="dash-title">StudySync</h1>
+        <h1 className="dash-title">PeerNest</h1>
         <h2 className="dash-welcome">Welcome, {studentName}!</h2>
         <p className="dash-sub">Find students to study with.</p>
       </header>

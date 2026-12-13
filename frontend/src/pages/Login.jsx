@@ -95,7 +95,7 @@ function Login({ onLogin, onRegister }) {
     >
       <div className="card" style={{ width: "100%" }}>
         <h1 className="page-title" style={{ fontSize: "32px" }}>
-          Welcome to StudySync
+          Welcome to PeerNest
         </h1>
 
         <p className="page-subtitle">

@@ -242,7 +242,7 @@ function Subjects() {
 
             <p className="page-subtitle">
                 Select the subjects you are studying.
-                StudySync uses these subjects to find compatible study partners.
+                PeerNest uses these subjects to find compatible study partners.
             </p>
 
             {errorMessage && (

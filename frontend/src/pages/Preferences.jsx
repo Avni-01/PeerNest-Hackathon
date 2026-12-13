@@ -176,7 +176,7 @@ function Preferences() {
             </h1>
 
             <p className="page-subtitle">
-                Tell StudySync how you prefer to study.
+                Tell PeerNest how you prefer to study.
             </p>
 
             {errorMessage && (

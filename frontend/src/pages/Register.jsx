@@ -169,11 +169,11 @@ function Register({ onRegistered, onLogin }) {
     >
       <div className="card" style={{ width: "100%" }}>
         <h1 className="page-title" style={{ fontSize: "32px" }}>
-          Create Your StudySync Account
+          Create Your PeerNest Account
         </h1>
 
         <p className="page-subtitle">
-          Join StudySync and find people to study with.
+          Join PeerNest and find people to study with.
         </p>
 
         {errorMessage && (

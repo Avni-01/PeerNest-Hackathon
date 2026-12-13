@@ -380,7 +380,7 @@ const GroupChat = ({ chatID, groupName }) => {
                 <div>
                     <h2>{groupName || "Group Chat"}</h2>
                     <div className="gs-chat-subtitle">
-                        StudySync Group Conversation
+                        PeerNest Group Conversation
                     </div>
                 </div>
             </header>

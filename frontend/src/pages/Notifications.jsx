@@ -70,7 +70,7 @@ function Notifications() {
             <h1 className="page-title">Notifications</h1>
 
             <p className="page-subtitle">
-                Your latest StudySync activity.
+                Your latest PeerNest activity.
             </p>
 
             <div className="card">

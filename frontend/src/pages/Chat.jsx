@@ -128,7 +128,7 @@ function Chat({ chatID, otherStudentName, onRead }) {
         <div className="chat-window">
             <header className="chat-header">
                 <div>
-                    <span className="chat-eyebrow">STUDYSYNC MESSAGES</span>
+                    <span className="chat-eyebrow">PEERNEST MESSAGES</span>
                     <h1>Chat with {otherStudentName || "Student"}</h1>
                 </div>
                 <span className="chat-status">● Connected</span>
